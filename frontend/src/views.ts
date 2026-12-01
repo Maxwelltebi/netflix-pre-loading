@@ -1,6 +1,7 @@
 // Turns backend state into what each screen and server card shows.
 
-import { outcomeMeta } from './theme';
+import type { RouteKind } from './components/Routes';
+import { outcomeMeta, routeKind, routeSeconds } from './theme';
 import type { City, ServerState, SlotState, Video, ViewerState } from './types';
 
 export type ScreenMode = 'playing' | 'asleep' | 'idle';
@@ -17,6 +18,8 @@ export interface ScreenView {
   srcText: string;
   startText: string;
   bufferText: string;
+  /** The video's trip, for the compact layout's trip line. */
+  trip: { kind: RouteKind; seconds: number; from: string } | null;
 }
 
 export function screenView(
@@ -39,6 +42,7 @@ export function screenView(
     srcText: 'Choosing the next video.',
     startText: '',
     bufferText: '',
+    trip: null,
   };
   if (!s) {
     if (vw.asleep) {
@@ -65,6 +69,11 @@ export function screenView(
     srcText: `Sent from ${srcName}`,
     startText: `Start ${s.startSec.toFixed(1)} s (modeled)`,
     bufferText: `Starting video from ${srcName}`,
+    trip: {
+      kind: routeKind[s.src],
+      seconds: routeSeconds[routeKind[s.src]],
+      from: s.src === 'origin' ? 'Main storage' : `${cityMap[s.servedBy]?.name ?? s.servedBy} server`,
+    },
   };
 }
 

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Video } from '../types';
 import type { ScreenView } from '../views';
 import { MoonIcon } from './Icons';
+import { TripLine } from './TripLine';
 
 const CLIP_BASE = (import.meta.env.VITE_CLIP_BASE as string | undefined) ?? '/clips/';
 
@@ -82,10 +83,13 @@ function Frame({ view, main }: { view: ScreenView; main: boolean }) {
   );
 }
 
-export function MainScreen({ view }: { view: ScreenView }) {
+export function MainScreen({ view, showTrip = false }: { view: ScreenView; showTrip?: boolean }) {
   return (
     <div className="screen screen--main" style={{ borderColor: view.frameBorder }}>
       <Frame view={view} main />
+      {showTrip && view.trip && (
+        <TripLine kind={view.trip.kind} seconds={view.trip.seconds} from={view.trip.from} to={`${view.city} viewer`} />
+      )}
       <div className="screen__footer">
         <span className={`badge ${view.badgeClass}`}>{view.badge}</span>
         <span className="screen__src">{view.srcText}</span>
@@ -95,7 +99,15 @@ export function MainScreen({ view }: { view: ScreenView }) {
   );
 }
 
-export function SmallScreen({ view, x, onPick }: { view: ScreenView; x: number; onPick: () => void }) {
+interface SmallProps {
+  view: ScreenView;
+  /** Left edge on the desktop stage; omitted in the compact layout. */
+  x?: number;
+  onPick: () => void;
+  showTrip?: boolean;
+}
+
+export function SmallScreen({ view, x, onPick, showTrip = false }: SmallProps) {
   return (
     <button
       type="button"
@@ -105,6 +117,7 @@ export function SmallScreen({ view, x, onPick }: { view: ScreenView; x: number; 
       aria-label={`Show the ${view.city} viewer on the main screen`}
     >
       <Frame view={view} main={false} />
+      {showTrip && view.trip && <TripLine kind={view.trip.kind} seconds={view.trip.seconds} />}
       <div className="screen__footer">
         <span className="screen__label">{view.city} viewer</span>
         <span className={`badge badge--sm ${view.badgeClass}`}>{view.badge}</span>

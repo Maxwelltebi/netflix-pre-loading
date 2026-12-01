@@ -1,9 +1,11 @@
 import { STAGE } from '../layout';
 
+export type RouteKind = 'hit' | 'nb' | 'org' | 'copy';
+
 export interface Route {
   key: string;
   d: string;
-  kind: 'hit' | 'nb' | 'org' | 'copy';
+  kind: RouteKind;
   seconds: number;
 }
 

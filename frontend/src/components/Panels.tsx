@@ -52,7 +52,7 @@ export function EventLog({ events }: { events: SimEvent[] }) {
   );
 }
 
-export function Legend() {
+export function Legend({ compact = false }: { compact?: boolean }) {
   return (
     <div className="glass legend">
       <div className="legend__keys">
@@ -74,7 +74,7 @@ export function Legend() {
         </span>
       </div>
       <p>
-        Click a small screen to put that viewer on the main screen. The violet band on the clock bar is the copy window
+        {compact ? 'Tap' : 'Click'} a small screen to put that viewer on the main screen. The violet band on the clock bar is the copy window
         (02:00 to 06:00). Clips: Blender Foundation open movies, CC BY (
         <a href="https://www.blender.org/about/projects/" target="_blank" rel="noreferrer">
           blender.org

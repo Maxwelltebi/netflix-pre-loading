@@ -1,17 +1,21 @@
 import { SERVER_POS } from '../layout';
-import { color } from '../theme';
+import { color, routeSeconds } from '../theme';
 import type { ServerState, Video } from '../types';
 import { serverStatus, slotView } from '../views';
+import { TripLine } from './TripLine';
 
 interface Props {
   name: string;
   pairName: string;
   server: ServerState;
   videos: Record<string, Video>;
+  /** Compact layout: the card sits in the page flow and shows night copies as a trip line. */
+  compact?: boolean;
 }
 
-export function ServerCard({ name, pairName, server, videos }: Props) {
-  const pos = SERVER_POS[server.city];
+export function ServerCard({ name, pairName, server, videos, compact = false }: Props) {
+  const pos = compact ? undefined : SERVER_POS[server.city];
+  const copying = server.copyingNow || server.copyFlash;
   const status = serverStatus(server);
   const slots = [
     ...server.slots.map((s) => slotView(s, videos, false)),
@@ -22,7 +26,7 @@ export function ServerCard({ name, pairName, server, videos }: Props) {
     <section
       className={`glass server ${status.flash ? 'flash' : ''}`}
       aria-label={`${name} server`}
-      style={{ left: pos.x, top: pos.y }}
+      style={pos && { left: pos.x, top: pos.y }}
     >
       <div className="server__title">
         <div className="server__head">
@@ -31,6 +35,7 @@ export function ServerCard({ name, pairName, server, videos }: Props) {
         </div>
         <span className="muted-xs">Nearby server · next region: {pairName}</span>
       </div>
+      {compact && copying && <TripLine kind="copy" seconds={routeSeconds.copy} from="Main storage" to={name} />}
       <span className="muted-xs">Storage · 4 planned + 1 free slot</span>
       <div className="slots">
         {slots.map((slot, i) => (

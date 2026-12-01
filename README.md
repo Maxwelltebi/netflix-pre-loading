@@ -41,6 +41,7 @@ The simulation runs entirely in the browser by default. A Python backend with th
 | Score panel | Counts hits, content misses and health misses, with the hit rate and average start time. |
 | Event log | Explains each play, miss, copy and delete in plain words as it happens. |
 | Speed control | Pause, or run time from 0.5x to 10x. At 1x a whole day takes about 2.4 minutes. |
+| Phone layout | On phones and narrow windows the screen stacks into one column, with the clock, pause and day/night switch pinned to the top. |
 
 ---
 
@@ -76,7 +77,7 @@ netflix-pre-loading/
 │   │   │   ├── catalog.ts        # Films and clips
 │   │   │   ├── random.ts         # Seeded random numbers
 │   │   │   └── simulator.test.ts # Simulation tests
-│   │   ├── components/           # Header, screens, server cards, routes, panels
+│   │   ├── components/           # Header, screens, server cards, routes, trip lines, panels
 │   │   ├── connection.ts         # Runs the simulation locally or connects to the backend
 │   │   ├── useSimulation.ts      # React hook that holds the latest state
 │   │   ├── types.ts              # Messages shared by both simulations
@@ -201,7 +202,7 @@ Both simulations produce the same messages, so switching between them is a setti
 - **Placeholder frames:** Screens show colored placeholders until the clips are generated. The clips are not committed to the repository.
 - **Two copies of the simulation:** The browser and backend versions must be changed together until the backend takes over. Each has its own tests for the same checks.
 - **Runs differ between versions:** The two versions use different random number generators, so the same seed gives a different run in each.
-- **Fixed layout:** The screen is designed at 1440 × 900 and scaled to fit the window. On a phone it shrinks rather than rearranging.
+- **Two layouts:** Wide landscape windows get the 1440 × 900 design scaled to fit. Windows under 1100px wide, and any portrait screen, get a single scrolling column where each video trip is drawn as a short track on its screen instead of a line across the page.
 - **No saved state:** Each page load starts a new simulation. Closing the tab loses the run.
 - **Time jumps run at once:** Switching to day or night simulates the skipped hours immediately, which can take a moment at the busiest times.
 - **Backend origin check:** `ALLOWED_ORIGINS` applies to the backend's HTTP routes only. The WebSocket endpoint does not check where a connection comes from.
