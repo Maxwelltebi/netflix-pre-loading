@@ -11,7 +11,7 @@ Outcome = Literal["hit", "content", "health"]
 Source = Literal["near", "neighbor", "origin"]
 
 # Nearby pairs: a miss tries the other city in the pair before main storage.
-NEIGHBOR = {"accra": "lagos", "lagos": "accra", "london": "newyork", "newyork": "london"}
+NEIGHBOR = {"newyork": "london", "london": "newyork", "tokyo": "seoul", "seoul": "tokyo"}
 
 
 @dataclass(frozen=True)

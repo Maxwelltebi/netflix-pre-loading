@@ -13,7 +13,7 @@ from app.sim.simulator import DAY, Simulation
 
 
 def servers_with(**held: list[str]) -> dict[str, EdgeServer]:
-    cities = ("accra", "lagos", "london", "newyork")
+    cities = ("tokyo", "seoul", "london", "newyork")
     return {c: EdgeServer(c, [Slot(v) for v in held.get(c, [])]) for c in cities}
 
 
@@ -21,32 +21,32 @@ def servers_with(**held: list[str]) -> dict[str, EdgeServer]:
 
 
 def test_hit_when_city_server_has_video():
-    r = route("accra", "bbb-1", servers_with(accra=["bbb-1"]))
-    assert (r.outcome, r.served_by, r.src) == ("hit", "accra", "near")
+    r = route("tokyo", "bbb-1", servers_with(tokyo=["bbb-1"]))
+    assert (r.outcome, r.served_by, r.src) == ("hit", "tokyo", "near")
 
 
 def test_content_miss_served_by_nearby_city():
-    r = route("accra", "bbb-1", servers_with(lagos=["bbb-1"]))
-    assert (r.outcome, r.served_by, r.src) == ("content", "lagos", "neighbor")
+    r = route("tokyo", "bbb-1", servers_with(seoul=["bbb-1"]))
+    assert (r.outcome, r.served_by, r.src) == ("content", "seoul", "neighbor")
 
 
 def test_content_miss_served_by_main_storage():
-    # London has it, but London is not Accra's pair.
-    r = route("accra", "bbb-1", servers_with(london=["bbb-1"]))
+    # London has it, but London is not Tokyo's pair.
+    r = route("tokyo", "bbb-1", servers_with(london=["bbb-1"]))
     assert (r.outcome, r.served_by, r.src) == ("content", ORIGIN, "origin")
 
 
 def test_health_miss_when_city_server_is_full():
-    servers = servers_with(accra=["bbb-1"])
-    servers["accra"].active = STREAM_CAPACITY
-    r = route("accra", "bbb-1", servers)
+    servers = servers_with(tokyo=["bbb-1"])
+    servers["tokyo"].active = STREAM_CAPACITY
+    r = route("tokyo", "bbb-1", servers)
     assert (r.outcome, r.served_by) == ("health", ORIGIN)
 
 
 def test_video_still_copying_is_not_served():
     servers = servers_with()
-    servers["accra"].slots = [Slot("bbb-1", "copying", 0.5)]
-    assert route("accra", "bbb-1", servers).outcome == "content"
+    servers["tokyo"].slots = [Slot("bbb-1", "copying", 0.5)]
+    assert route("tokyo", "bbb-1", servers).outcome == "content"
 
 
 # ---- simulator -------------------------------------------------------------
@@ -60,15 +60,15 @@ def sim() -> Simulation:
 
 
 def test_fourth_viewer_in_one_city_gets_health_miss(sim: Simulation, monkeypatch):
-    vid = sim.servers["accra"].slots[0].video
+    vid = sim.servers["tokyo"].slots[0].video
     monkeypatch.setattr(sim, "pick_video", lambda c: vid)
-    sim.servers["lagos"].slots = []  # force main storage on a miss
-    accra = sim.city_map["accra"]
-    outcomes = [sim.spawn(accra, None).outcome for _ in range(4)]
+    sim.servers["seoul"].slots = []  # force main storage on a miss
+    tokyo = sim.city_map["tokyo"]
+    outcomes = [sim.spawn(tokyo, None).outcome for _ in range(4)]
     assert outcomes == ["hit", "hit", "hit", "health"]
     snap = sim.snapshot()
-    accra_json = next(s for s in snap["servers"] if s["city"] == "accra")
-    assert accra_json["active"] == 3 and accra_json["recentHealthMiss"]
+    tokyo_json = next(s for s in snap["servers"] if s["city"] == "tokyo")
+    assert tokyo_json["active"] == 3 and tokyo_json["recentHealthMiss"]
 
 
 def test_score_counts_match_sessions(sim: Simulation):
@@ -116,16 +116,16 @@ def test_new_release_is_copied_next_night(sim: Simulation):
 
 def test_free_slot_takes_daytime_surprise(sim: Simulation, monkeypatch):
     run_until(sim, 12 * 60)
-    sim.servers["accra"].flex = None
-    sim.today_requests["accra"] = {}
-    held = {s.video for s in sim.servers["accra"].slots}
+    sim.servers["tokyo"].flex = None
+    sim.today_requests["tokyo"] = {}
+    held = {s.video for s in sim.servers["tokyo"].slots}
     vid = next(v.id for v in sim.videos if v.id not in held)
     monkeypatch.setattr(sim, "pick_video", lambda c: vid)
-    accra = sim.city_map["accra"]
-    sim.spawn(accra, None)
-    assert sim.servers["accra"].flex is None
-    sim.spawn(accra, None)
-    assert sim.servers["accra"].flex == vid
+    tokyo = sim.city_map["tokyo"]
+    sim.spawn(tokyo, None)
+    assert sim.servers["tokyo"].flex is None
+    sim.spawn(tokyo, None)
+    assert sim.servers["tokyo"].flex == vid
 
 
 def test_pause_and_speed(sim: Simulation):

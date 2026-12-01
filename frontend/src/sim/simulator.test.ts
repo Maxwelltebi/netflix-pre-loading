@@ -9,26 +9,26 @@ import { EdgeServer, ORIGIN, STREAM_CAPACITY, readySlot } from './servers';
 import { DAY, NIGHT_JUMP_TO, Simulation } from './simulator';
 
 function serversWith(held: Record<string, string[]>): Record<string, EdgeServer> {
-  const cities = ['accra', 'lagos', 'london', 'newyork'];
+  const cities = ['tokyo', 'seoul', 'london', 'newyork'];
   return Object.fromEntries(cities.map((c) => [c, new EdgeServer(c, (held[c] ?? []).map(readySlot))]));
 }
 
 describe('router', () => {
   it('hits when the city server has the video', () => {
-    expect(route('accra', 'bbb-1', serversWith({ accra: ['bbb-1'] }))).toEqual({ outcome: 'hit', servedBy: 'accra', src: 'near' });
+    expect(route('tokyo', 'bbb-1', serversWith({ tokyo: ['bbb-1'] }))).toEqual({ outcome: 'hit', servedBy: 'tokyo', src: 'near' });
   });
 
   it('serves a content miss from the paired city', () => {
-    expect(route('accra', 'bbb-1', serversWith({ lagos: ['bbb-1'] }))).toEqual({
+    expect(route('tokyo', 'bbb-1', serversWith({ seoul: ['bbb-1'] }))).toEqual({
       outcome: 'content',
-      servedBy: 'lagos',
+      servedBy: 'seoul',
       src: 'neighbor',
     });
   });
 
   it('serves a content miss from main storage when the pair lacks it', () => {
-    // London has it, but London is not Accra's pair.
-    expect(route('accra', 'bbb-1', serversWith({ london: ['bbb-1'] }))).toEqual({
+    // London has it, but London is not Tokyo's pair.
+    expect(route('tokyo', 'bbb-1', serversWith({ london: ['bbb-1'] }))).toEqual({
       outcome: 'content',
       servedBy: ORIGIN,
       src: 'origin',
@@ -36,16 +36,16 @@ describe('router', () => {
   });
 
   it('gives a health miss when the city server is full', () => {
-    const servers = serversWith({ accra: ['bbb-1'] });
-    servers.accra.active = STREAM_CAPACITY;
-    const r = route('accra', 'bbb-1', servers);
+    const servers = serversWith({ tokyo: ['bbb-1'] });
+    servers.tokyo.active = STREAM_CAPACITY;
+    const r = route('tokyo', 'bbb-1', servers);
     expect([r.outcome, r.servedBy]).toEqual(['health', ORIGIN]);
   });
 
   it('does not serve a video that is still copying', () => {
     const servers = serversWith({});
-    servers.accra.slots = [{ video: 'bbb-1', state: 'copying', progress: 0.5 }];
-    expect(route('accra', 'bbb-1', servers).outcome).toBe('content');
+    servers.tokyo.slots = [{ video: 'bbb-1', state: 'copying', progress: 0.5 }];
+    expect(route('tokyo', 'bbb-1', servers).outcome).toBe('content');
   });
 });
 
@@ -65,13 +65,13 @@ describe('simulation', () => {
   });
 
   it('gives the fourth viewer in one city a health miss', () => {
-    const vid = sim.servers.accra.slots[0].video;
+    const vid = sim.servers.tokyo.slots[0].video;
     sim.pickVideo = () => vid;
-    sim.servers.lagos.slots = []; // force main storage on a miss
-    const accra = sim.cityMap.accra;
-    const outcomes = [0, 1, 2, 3].map(() => sim.spawn(accra, null).outcome);
+    sim.servers.seoul.slots = []; // force main storage on a miss
+    const tokyo = sim.cityMap.tokyo;
+    const outcomes = [0, 1, 2, 3].map(() => sim.spawn(tokyo, null).outcome);
     expect(outcomes).toEqual(['hit', 'hit', 'hit', 'health']);
-    const json = sim.snapshot().servers.find((s) => s.city === 'accra')!;
+    const json = sim.snapshot().servers.find((s) => s.city === 'tokyo')!;
     expect(json.active).toBe(3);
     expect(json.recentHealthMiss).toBe(true);
   });
@@ -111,16 +111,16 @@ describe('simulation', () => {
 
   it('puts a daytime surprise in the free slot', () => {
     runUntil(sim, 12 * 60);
-    sim.servers.accra.flex = null;
-    sim.todayRequests.accra = {};
-    const held = new Set(sim.servers.accra.slots.map((s) => s.video));
+    sim.servers.tokyo.flex = null;
+    sim.todayRequests.tokyo = {};
+    const held = new Set(sim.servers.tokyo.slots.map((s) => s.video));
     const vid = sim.videos.find((v) => !held.has(v.id))!.id;
     sim.pickVideo = () => vid;
-    const accra = sim.cityMap.accra;
-    sim.spawn(accra, null);
-    expect(sim.servers.accra.flex).toBeNull();
-    sim.spawn(accra, null);
-    expect(sim.servers.accra.flex).toBe(vid);
+    const tokyo = sim.cityMap.tokyo;
+    sim.spawn(tokyo, null);
+    expect(sim.servers.tokyo.flex).toBeNull();
+    sim.spawn(tokyo, null);
+    expect(sim.servers.tokyo.flex).toBe(vid);
   });
 
   it('pauses and changes speed', () => {

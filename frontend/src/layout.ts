@@ -5,10 +5,10 @@ import type { Side } from './types';
 export const STAGE = { width: 1440, height: 900 } as const;
 
 export const SERVER_POS: Record<string, { x: number; y: number }> = {
-  accra: { x: 24, y: 80 },
-  lagos: { x: 24, y: 372 },
-  london: { x: 1136, y: 80 },
-  newyork: { x: 1136, y: 372 },
+  newyork: { x: 24, y: 80 },
+  london: { x: 24, y: 372 },
+  tokyo: { x: 1136, y: 80 },
+  seoul: { x: 1136, y: 372 },
 };
 
 const SMALL_LEFT = 392;

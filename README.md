@@ -21,7 +21,7 @@
 
 **Pre-loading Simulation** shows how a streaming service can make videos start faster and cost less to deliver. Every night, a pre-loading tool **counts what each city watched, predicts tomorrow's favorites, and copies them onto that city's nearby server**. During the day, viewers who ask for one of those videos get it from close by; everyone else waits for it to come from further away.
 
-The simulation runs four cities (**Accra, Lagos, London and New York**), each with one nearby server, plus a main storage server far away that holds every video. Viewers press play, a router picks which server sends the video, and the screen draws each trip as a glowing line: a **hit** from the nearby server, a **content miss** when the nearby server lacks the video, or a **health miss** when it has the video but is already busy.
+The simulation runs four cities (**New York, London, Tokyo and Seoul**), each with one nearby server, plus a main storage server far away that holds every video. Viewers press play, a router picks which server sends the video, and the screen draws each trip as a glowing line: a **hit** from the nearby server, a **content miss** when the nearby server lacks the video, or a **health miss** when it has the video but is already busy.
 
 The simulation runs entirely in the browser by default. A Python backend with the same simulation is included for when the project grows into a service that streaming companies send their real viewing logs to.
 
@@ -162,7 +162,7 @@ What a viewer picks is weighted: a few videos are very popular and most are watc
 
 ### The router
 
-When a viewer presses play, the router checks the viewer's own city server first. If that fails, it tries the paired city (Accra with Lagos, London with New York), then main storage.
+When a viewer presses play, the router checks the viewer's own city server first. If that fails, it tries the paired city (New York with London, Tokyo with Seoul), then main storage.
 
 | Situation | Outcome | Sent from | Modeled start time |
 | --- | --- | --- | --- |

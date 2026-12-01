@@ -5,7 +5,7 @@ import type { Outcome, Source } from '../types';
 import { ORIGIN, type EdgeServer } from './servers';
 
 /** Nearby pairs: a miss tries the other city in the pair before main storage. */
-export const NEIGHBOR: Record<string, string> = { accra: 'lagos', lagos: 'accra', london: 'newyork', newyork: 'london' };
+export const NEIGHBOR: Record<string, string> = { newyork: 'london', london: 'newyork', tokyo: 'seoul', seoul: 'tokyo' };
 
 export interface Route {
   outcome: Outcome;

@@ -51,10 +51,10 @@ class City:
 
 
 CITY_SPECS = (
-    ("accra", "Accra", "left", "sintel"),
-    ("lagos", "Lagos", "left", "bbb"),
-    ("london", "London", "right", "tos"),
-    ("newyork", "New York", "right", "ed"),
+    ("newyork", "New York", "left", "ed"),
+    ("london", "London", "left", "tos"),
+    ("tokyo", "Tokyo", "right", "sintel"),
+    ("seoul", "Seoul", "right", "bbb"),
 )
 
 
