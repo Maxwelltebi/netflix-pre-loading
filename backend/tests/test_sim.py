@@ -116,6 +116,8 @@ def test_new_release_is_copied_next_night(sim: Simulation):
 
 def test_free_slot_takes_daytime_surprise(sim: Simulation, monkeypatch):
     run_until(sim, 12 * 60)
+    sim.servers["accra"].flex = None
+    sim.today_requests["accra"] = {}
     held = {s.video for s in sim.servers["accra"].slots}
     vid = next(v.id for v in sim.videos if v.id not in held)
     monkeypatch.setattr(sim, "pick_video", lambda c: vid)

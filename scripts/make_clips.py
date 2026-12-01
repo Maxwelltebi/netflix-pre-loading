@@ -6,7 +6,7 @@ Download the films yourself (https://studio.blender.org/films/), then run:
         --tos tears_of_steel.mp4 --ed elephants_dream.mp4 --spring spring.mp4
 
 Each film becomes five 12-second, 640px-wide, silent MP4 clips in frontend/public/clips/,
-named <film>-<n>.mp4 to match backend/app/sim/catalog.py. Needs ffmpeg and ffprobe on PATH.
+named <film>-<n>.mp4 to match the catalog (frontend/src/sim/catalog.ts, backend/app/sim/catalog.py). Needs ffmpeg and ffprobe on PATH.
 Any film you leave out keeps its placeholder frame.
 """
 

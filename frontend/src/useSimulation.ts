@@ -1,39 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { City, Command, ServerMessage, SimState, Video } from './types';
+import { connect, type Connection, type ConnectionStatus } from './connection';
+import type { City, Command, SimState, Video } from './types';
 
-export type ConnectionStatus = 'connecting' | 'open' | 'closed';
+export type { ConnectionStatus };
 
-function socketUrl(): string {
-  const fromEnv = import.meta.env.VITE_WS_URL as string | undefined;
-  if (fromEnv) return fromEnv;
-  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  return `${proto}://${location.host}/ws`;
-}
-
-/** Connects to the backend simulation and keeps the latest state. Reconnects if the socket drops. */
+/** Runs or connects to the simulation (see connection.ts) and keeps the latest state. */
 export function useSimulation() {
   const [cities, setCities] = useState<City[]>([]);
   const [speeds, setSpeeds] = useState<string[]>([]);
   const [videos, setVideos] = useState<Record<string, Video>>({});
   const [state, setState] = useState<SimState | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
-  const socket = useRef<WebSocket | null>(null);
+  const conn = useRef<Connection | null>(null);
 
   useEffect(() => {
-    let stopped = false;
-    let retry = 0;
-    let timer: number | undefined;
-
-    const connect = () => {
-      setStatus('connecting');
-      const ws = new WebSocket(socketUrl());
-      socket.current = ws;
-      ws.onopen = () => {
-        retry = 0;
-        setStatus('open');
-      };
-      ws.onmessage = (e) => {
-        const msg = JSON.parse(e.data as string) as ServerMessage;
+    const c = connect({
+      onStatus: setStatus,
+      onMessage: (msg) => {
         if (msg.type === 'hello') {
           setCities(msg.cities);
           setSpeeds(msg.speeds);
@@ -42,25 +25,16 @@ export function useSimulation() {
         } else {
           setState(msg);
         }
-      };
-      ws.onclose = () => {
-        if (stopped) return;
-        setStatus('closed');
-        timer = window.setTimeout(connect, Math.min(8000, 500 * 2 ** retry++));
-      };
-    };
-    connect();
-
+      },
+    });
+    conn.current = c;
     return () => {
-      stopped = true;
-      window.clearTimeout(timer);
-      socket.current?.close();
+      c.close();
+      conn.current = null;
     };
   }, []);
 
-  const send = useCallback((cmd: Command) => {
-    if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(cmd));
-  }, []);
+  const send = useCallback((cmd: Command) => conn.current?.send(cmd), []);
 
   return { cities, speeds, videos, state, status, send };
 }
